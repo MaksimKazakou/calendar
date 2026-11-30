@@ -11,7 +11,7 @@ window.CALENDAR_DATA = {
     {
       "day": 1,
       "title": "Подарок №1",
-      "text": "100 причин почему я люблю своего котенка мурмур",
+      "text": "100 причин почему я люблю своего котенка мурмур\nhttps://maksimkazakou.github.io/100reasons/",
       "image": "assets/day-01.jpg?v=1796068947625"
     },
     {
