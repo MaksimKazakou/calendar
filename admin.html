@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Админка календаря</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0b1e2b;color:#eef5f9;color-scheme:dark;padding-bottom:120px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px}
+h1{margin:0 0 4px}h2{margin:28px 0 10px;font-size:1.15rem;color:#ecc66b}
+p.h{margin:0;color:#9fb5c3}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:#9fb5c3}
+input,textarea{font:inherit;color:#eef5f9;background:#10303f;border:1px solid #27536a;border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+button{font:inherit;cursor:pointer;border:1px solid #27536a;background:#143a4d;color:#eef5f9;border-radius:8px;padding:8px 14px}
+button.p{background:#b0233b;border-color:#b0233b;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.d{display:flex;gap:10px;padding:10px;background:#0f2a3a;border:1px solid #1e4559;border-radius:12px}
+.t{position:relative;flex:none;width:104px;height:104px;border-radius:10px;overflow:hidden;background:#143a4d;display:grid;place-items:center;cursor:pointer;font-size:2rem;text-align:center}
+.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t span{position:absolute;inset:auto 0 0;background:#000a;font-size:.7rem;padding:2px}
+.b{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.hd button{padding:0 9px;font-size:1.1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#071823;border-top:1px solid #27536a;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.bar input{width:auto}#msg{flex-basis:100%;text-align:center;color:#ecc66b;font-size:.85rem;min-height:1.2em}
+</style></head><body>
+<main>
+<h1>Админка календаря</h1>
+<p class="h">Загрузи фото и тексты → «Сохранить в папку проекта» → залей папку в GitHub. Файлы получат имена assets/day-01.jpg и т. д.</p>
+<h2>Общее</h2>
+<div class="f" id="meta"></div>
+<h2>Музыка на фоне</h2>
+<div class="f"><label>Аудиофайл (mp3, ogg…)<input type="file" id="mf" accept="audio/*"></label>
+<label>Сейчас<audio id="ap" controls style="width:100%"></audio></label></div>
+<p class="h" style="margin-top:8px"><button id="mx">Убрать музыку</button></p>
+<h2>Подарки по дням</h2>
+<div class="days" id="days"></div>
+</main>
+<div class="bar">
+<button class="p" id="sv">Сохранить в папку проекта</button>
+<button id="dl">Скачать файлы</button>
+<input type="date" id="pd" value="2026-12-15"><button id="pv">Предпросмотр на дату</button><button id="pa">Предпросмотр: все дни</button>
+<div id="msg"></div></div>
+<input type="file" id="pick" accept="image/*" hidden>
+<script src="data.js"></script>
+<script>
+const D=window.CALENDAR_DATA||{},$=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const M={dedication:D.dedication||'',title:D.title||'',subtitle:D.subtitle||'',year:D.year||2026,signature:D.signature||'',newYearMessage:D.newYearMessage||'',music:D.music||''};
+const L={dedication:'Подпись на старте',title:'Заголовок',subtitle:'Подзаголовок',year:'Год',signature:'Подпись внизу',newYearMessage:'Поздравление в 31-й день'};
+const days=Array.from({length:31},(_,i)=>{const d=(D.days||[]).find(x=>x.day==i+1)||{};return{day:i+1,title:d.title||'',text:d.text||'',image:d.image||'',url:d.image||''}});
+const files={};let dirty=false;
+const say=t=>$('msg').textContent=t;
+const mark=()=>dirty=true;
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+$('meta').innerHTML=Object.keys(L).map(k=>`<label>${L[k]}<input data-k="${k}" value="${M[k]}"${k=='year'?' type="number"':''}></label>`).join('');
+$('meta').oninput=e=>{M[e.target.dataset.k]=e.target.value;mark()};
+$('ap').src=M.music;
+
+function draw(){$('days').innerHTML=days.map((d,i)=>`<article class="d"><div class="t" data-i="${i}">${d.url?`<img src="${d.url}" alt="">`:'🎁'}<span>${d.url?'Заменить':'Загрузить фото'}</span></div>
+<div class="b"><div class="hd">${d.day} декабря<button data-r="${i}" title="Убрать фото">×</button></div>
+<input data-i="${i}" data-f="title" placeholder="Название подарка" value="${d.title.replace(/"/g,'&quot;')}">
+<textarea data-i="${i}" data-f="text" rows="3" placeholder="Описание подарка">${d.text.replace(/</g,'&lt;')}</textarea></div></article>`).join('')}
+draw();
+$('days').oninput=e=>{const t=e.target;days[t.dataset.i][t.dataset.f]=t.value;mark()};
+let cur;
+$('days').onclick=e=>{const r=e.target.closest('[data-r]'),t=e.target.closest('.t');
+  if(r){const d=days[r.dataset.r];delete files[d.image.split('?')[0]];d.image=d.url='';mark();draw()}
+  else if(t){cur=+t.dataset.i;$('pick').value='';$('pick').click()}};
+
+async function prep(f){if(f.type=='image/gif'||(f.type=='image/png'&&f.size<1.2e6))return{b:f,ext:f.type=='image/gif'?'gif':'png'};
+  const bm=await createImageBitmap(f),k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
+  return{b:await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),ext:'jpg'}}
+$('pick').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=days[cur];
+  try{say('Обработка фото…');const{b,ext}=await prep(f),p=`assets/day-${pad(d.day)}.${ext}`;
+    if(d.image)delete files[d.image.split('?')[0]];files[p]=b;d.image=p+'?v='+Date.now();d.url=URL.createObjectURL(b);mark();draw();
+    say(`День ${d.day}: ${Math.round(b.size/1024)} КБ`)}
+  catch(x){say('Не удалось прочитать фото (формат не поддерживается, например HEIC). Сохрани как JPG/PNG.')}};
+
+$('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;const ext=(f.name.split('.').pop()||'mp3').toLowerCase();
+  if(M.music)delete files[M.music.split('?')[0]];const p='assets/music.'+ext;files[p]=f;M.music=p+'?v='+Date.now();$('ap').src=URL.createObjectURL(f);mark();
+  say(f.size>8e6?'Файл большой ('+Math.round(f.size/1e6)+' МБ) — сайт будет грузиться дольше.':'Музыка добавлена.')};
+$('mx').onclick=()=>{delete files[M.music.split('?')[0]];M.music='';$('ap').removeAttribute('src');mark()};
+
+function dataJs(){const o={...M,year:+M.year||2026,days:days.map(({day,title,text,image})=>({day,title,text,image}))};
+  return'// Данные календаря. Создано админкой (admin.html).\nwindow.CALENDAR_DATA = '+JSON.stringify(o,null,2)+';\n'}
+
+$('sv').onclick=async()=>{
+  if(!window.showDirectoryPicker){say('Этот браузер не умеет писать в папку — нажми «Скачать файлы» (лучше всего работает Chrome/Edge).');return}
+  try{const root=await showDirectoryPicker({mode:'readwrite'});
+    try{await root.getFileHandle('index.html')}catch{if(!confirm('В выбранной папке нет index.html. Всё равно сохранить сюда?'))return}
+    const put=async(dir,name,b)=>{const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(b);await w.close()};
+    const names=Object.keys(files);if(names.length){const a=await root.getDirectoryHandle('assets',{create:true});for(const n of names)await put(a,n.replace(/^assets\//,''),files[n])}
+    await put(root,'data.js',dataJs());dirty=false;say(`Готово: data.js и файлов в assets — ${names.length}. Теперь закоммить и запушь в GitHub.`)}
+  catch(x){if(x.name!='AbortError')say('Ошибка сохранения: '+x.message)}};
+
+$('dl').onclick=async()=>{const all=[['data.js',new Blob([dataJs()],{type:'text/javascript'})],...Object.entries(files).map(([n,b])=>[n.replace(/^assets\//,''),b])];
+  for(const[n,b]of all){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();await new Promise(r=>setTimeout(r,350))}
+  dirty=false;say('Скачано. Файл data.js положи в корень проекта, остальное — в папку assets.')};
+
+const prev=u=>{if(dirty)say('Есть несохранённые изменения — в предпросмотре их не будет видно. Сначала нажми «Сохранить в папку проекта».');open(u)};
+$('pv').onclick=()=>prev('index.html?date='+$('pd').value);
+$('pa').onclick=()=>prev('index.html?all=1');
+</script></body></html>

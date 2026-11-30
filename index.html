@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодний календарь</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ecc66b;--snow:#f5f9fc;--muted:rgba(245,249,252,.62);--disp:"Marck Script",cursive;--body:"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:var(--body);color:var(--snow);color-scheme:dark;overflow-x:hidden;
+background:radial-gradient(ellipse 80% 50% at 15% 0,rgba(29,91,71,.5),transparent 60%),radial-gradient(ellipse 70% 45% at 90% 8%,rgba(176,35,59,.3),transparent 60%),linear-gradient(#0a1c2a,#0d2636 55%,#0a1a26) fixed}
+body.lock{overflow:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.ttl{font:400 clamp(2.6rem,9vw,5rem)/1.05 var(--disp);margin:0;text-shadow:0 2px 26px rgba(236,198,107,.4)}
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s}
+#intro.gone{opacity:0;pointer-events:none}
+#ded{margin:0;color:var(--gold);font-size:1.15rem}
+button{font:inherit;cursor:pointer}
+#go{margin-top:10px;background:#b0233b;color:#fff;border:0;border-radius:999px;padding:14px 32px;font-weight:800;font-size:1.05rem;box-shadow:0 8px 28px rgba(176,35,59,.45)}
+#go:hover{background:#c92c48}
+#intro small{color:var(--muted)}
+header{text-align:center;padding:clamp(28px,6vw,60px) 16px 22px}
+#sub{margin:10px 0 14px;color:var(--muted)}
+#st{display:inline-block;margin:0;border:1px solid rgba(236,198,107,.4);border-radius:999px;padding:8px 18px;color:var(--gold);font-weight:700;font-size:.95rem}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:920px;margin:0 auto;padding:0 14px}
+@media(min-width:560px){#grid{grid-template-columns:repeat(6,1fr);gap:12px}}
+@media(min-width:800px){#grid{grid-template-columns:repeat(8,1fr)}}
+.cell{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;outline-offset:3px;transition:transform .2s}
+.locked{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);color:var(--muted)}
+.locked b{font:400 clamp(1.6rem,5vw,2.4rem)/1 var(--disp)}.locked small{font-size:.7rem;margin-top:2px}
+.gift{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(1.8rem,5vw,2.6rem);background:linear-gradient(145deg,#1d5266,#102e3d)}
+.gift img{width:100%;height:100%;object-fit:cover;display:block}
+.cell i{position:absolute;left:6px;bottom:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(10,28,42,.78);font:800 .72rem/22px var(--body);text-align:center;font-style:normal}
+.cell.ready i{display:none}
+.foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .5s}
+.ready{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 14px rgba(236,198,107,.55)}}
+.open{cursor:pointer;box-shadow:0 0 0 2px rgba(236,198,107,.55),0 8px 22px rgba(0,0,0,.35)}
+.open:hover{transform:translateY(-3px) rotate(-1deg)}
+footer{text-align:center;font:400 1.7rem var(--disp);color:var(--gold);padding:34px 16px 70px}
+#mus{position:fixed;right:16px;bottom:16px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid rgba(236,198,107,.5);background:rgba(10,28,42,.8);color:var(--gold);font-size:1.2rem}
+#mus.off{opacity:.55;text-decoration:line-through}
+#pvb{position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(10,28,42,.9);border:1px solid rgba(236,198,107,.5);border-radius:12px;padding:6px 10px;font-size:.8rem;color:var(--gold)}
+#pvb button{margin-left:6px;background:#143a4d;color:#fff;border:1px solid #27536a;border-radius:8px;padding:3px 8px;font-size:.8rem}
+#modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(4,10,16,.8);backdrop-filter:blur(4px)}
+#modal[hidden]{display:none}
+.card{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;padding:16px 16px 24px;border-radius:18px;background:#0e2938;border:1px solid rgba(236,198,107,.5);box-shadow:0 20px 60px #000a;animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+#x{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.3rem}
+#mimg img{width:100%;max-height:64vh;object-fit:contain;border-radius:12px;display:block;background:#071721}
+#mimg div{font-size:5rem;text-align:center;padding:30px 0}
+.card h2{font:400 2.1rem/1.15 var(--disp);margin:16px 6px 4px}
+.card time{display:block;margin:0 6px 10px;color:var(--gold);font-size:.9rem;font-weight:700}
+.card p{margin:0 6px;line-height:1.6;white-space:pre-line;max-width:60ch}
+#mn{margin-top:14px!important;color:var(--gold);font:400 1.6rem var(--disp)}
+@media(prefers-reduced-motion:reduce){.ready{animation:none}*{transition:none!important}}
+</style></head><body>
+<canvas id="snow"></canvas>
+<section id="intro"><p id="ded"></p><h1 class="ttl"></h1><button id="go">Открыть календарь</button><small>♪ лучше со звуком</small></section>
+<main id="app" hidden><header><h1 class="ttl"></h1><p id="sub"></p><p id="st"></p></header><div id="grid"></div><footer id="sig"></footer></main>
+<button id="mus" hidden title="Музыка">♪</button>
+<div id="modal" hidden><div class="card"><button id="x" aria-label="Закрыть">×</button><div id="mimg"></div><h2 id="mt"></h2><time id="md"></time><p id="mx"></p><p id="mn"></p></div></div>
+<div id="pvb" hidden>Предпросмотр <button id="pvr">Сбросить стирание</button></div>
+<audio id="bgm" loop></audio>
+<script src="data.js"></script>
+<script>
+const D=window.CALENDAR_DATA||{days:[]},$=i=>document.getElementById(i),Q=new URLSearchParams(location.search);
+const EM=['🎁','🎄','⛄','🍪','🧦','🔔','⭐','🕯️','🦌','🍊','🎅','❄️'];
+const PAL=[['#d23a55','#8f1a30','#f08a9b','#fff3c8'],['#2d8466','#174a39','#6cc4a2','#fff3c8'],['#f3d98b','#b88a2c','#fff6d3','#7a1a2b']];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const now=()=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(Q.get('date')||'');return m?new Date(+m[1],m[2]-1,+m[3],12):new Date()};
+const PV=!!(Q.get('all')||Q.get('date')),Y=D.year||now().getFullYear(),KEY='advent'+Y+(PV?'-preview':''),rev=new Set(JSON.parse(store.get(KEY)||'[]'));
+const unlocked=n=>!!Q.get('all')||now()>=new Date(Y,11,n);
+const info=n=>(D.days||[]).find(d=>d.day===n)||{};
+const state=n=>!unlocked(n)?'locked':rev.has(n)?'open':'ready';
+const cnt=()=>{let c=0;for(let n=1;n<=31;n++)if(unlocked(n))c++;return c};
+document.title=D.title||document.title;
+if(PV){$('pvb').hidden=false;$('pvr').onclick=()=>{store.set(KEY,'[]');location.reload()}}
+$('ded').textContent=D.dedication||'';$('sub').textContent=D.subtitle||'';$('sig').textContent=D.signature||'';
+document.querySelectorAll('.ttl').forEach(e=>e.textContent=D.title||'Новогодний календарь');
+
+function cell(n){const d=info(n),s=state(n),e=document.createElement('div');e.className='cell '+s;e.dataset.day=n;
+  if(s=='locked'){e.innerHTML=`<b>${n}</b><small>${n} дек</small>`;e.title='Откроется '+n+' декабря'}
+  else{e.tabIndex=0;e.innerHTML=`<div class="gift">${d.image?`<img src="${d.image}" alt="" loading="lazy">`:EM[n%12]}</div><i>${n}</i>`;
+    if(s=='ready'){const c=document.createElement('canvas');c.className='foil';e.append(c);attach(c,n)}}
+  return e}
+let shown=0;
+function render(){shown=cnt();$('grid').replaceChildren(...Array.from({length:31},(_,i)=>cell(i+1)));foils();status()}
+
+function foil(c){const b=c.parentNode,w=b.clientWidth,h=b.clientHeight;if(!w)return;
+  const r=Math.min(devicePixelRatio||1,2),n=+b.dataset.day,p=PAL[n%3],g=c.getContext('2d');
+  c.width=w*r;c.height=h*r;g.setTransform(r,0,0,r,0,0);
+  const k=g.createLinearGradient(0,0,w,h);k.addColorStop(0,p[0]);k.addColorStop(.42,p[2]);k.addColorStop(.58,p[0]);k.addColorStop(1,p[1]);
+  g.fillStyle=k;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.1)';
+  for(let i=-h;i<w;i+=6){g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}
+  let s=n*9301+49297;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+  g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<6;i++){g.beginPath();g.arc(rnd()*w,rnd()*h,.8+rnd()*1.4,0,7);g.fill()}
+  g.font=`400 ${Math.round(w*.5)}px "Marck Script",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
+  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=4;g.shadowOffsetY=2;g.fillStyle=p[3];g.fillText(n,w/2,h/2+h*.03);
+  g.shadowColor='transparent';g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.5;g.strokeRect(3,3,w-6,h-6)}
+function foils(){document.querySelectorAll('.foil').forEach(foil)}
+
+function attach(c,n){let down=0,lx,ly;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  const line=(a,b,x,y)=>{const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';
+    g.lineCap=g.lineJoin='round';g.lineWidth=c.width*.26;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke();g.restore()};
+  c.onpointerdown=e=>{down=1;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);line(lx,ly,lx,ly);e.preventDefault()};
+  c.onpointermove=e=>{if(!down)return;const[x,y]=pos(e);line(lx,ly,x,y);lx=x;ly=y};
+  c.onpointerup=c.onpointercancel=()=>{if(!down)return;down=0;
+    const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let t=0,z=0;
+    for(let i=3;i<a.length;i+=16){t++;if(a[i]<40)z++}
+    if(z/t>.45)reveal(n)};
+  c.ondblclick=()=>reveal(n)}
+
+function reveal(n){if(rev.has(n))return;rev.add(n);store.set(KEY,JSON.stringify([...rev]));
+  const e=document.querySelector(`.cell[data-day="${n}"]`),c=e.querySelector('.foil');c.style.opacity=0;c.style.pointerEvents='none';
+  setTimeout(()=>{c.remove();e.className='cell open';show(n)},500);status()}
+
+$('grid').onclick=e=>{const c=e.target.closest('.cell');if(c&&c.classList.contains('open'))show(+c.dataset.day)};
+$('grid').onkeydown=e=>{if(e.key!='Enter'&&e.key!=' ')return;const c=e.target.closest('.cell');if(!c)return;e.preventDefault();
+  c.classList.contains('open')?show(+c.dataset.day):c.classList.contains('ready')&&reveal(+c.dataset.day)};
+
+let last;
+function show(n){const d=info(n);last=document.activeElement;
+  $('mimg').innerHTML=d.image?`<img src="${d.image}" alt="">`:`<div>${EM[n%12]}</div>`;
+  $('mt').textContent=d.title||'Подарок №'+n;$('md').textContent=n+' декабря '+Y;$('mx').textContent=d.text||'';
+  $('mn').textContent=n==31?(D.newYearMessage||''):'';$('modal').hidden=false;document.body.classList.add('lock');$('x').focus()}
+function hide(){$('modal').hidden=true;document.body.classList.remove('lock');last&&last.focus&&last.focus()}
+$('x').onclick=hide;$('modal').onclick=e=>{if(e.target.id=='modal')hide()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('modal').hidden)hide()});
+
+function left(ms){const m=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);
+  return d?`${d} дн. ${h} ч`:h?`${h} ч ${m%60} мин`:`${m} мин`}
+function status(){const c=cnt(),t=now(),el=$('st');
+  if(!c)el.textContent='Календарь откроется 1 декабря — через '+left(new Date(Y,11,1)-t);
+  else if(c<31){const w=c-[...rev].filter(unlocked).length;
+    el.textContent=(w?`Ждут тебя: ${w} · `:'На сегодня всё открыто · ')+'следующий подарок через '+left(new Date(Y,11,c+1)-t)}
+  else el.textContent=[...rev].length<31?'Все 31 подарок уже доступны':'Все подарки открыты — с Новым годом!'}
+setInterval(()=>{if(cnt()!=shown&&!$('app').hidden){render()}else status()},30000);
+
+const bgm=$('bgm'),mus=$('mus');
+if(D.music){bgm.src=D.music;bgm.volume=.45;mus.hidden=false}
+const sync=()=>mus.classList.toggle('off',bgm.paused);
+bgm.onplay=bgm.onpause=sync;
+mus.onclick=()=>{if(bgm.paused){store.set('advent-mute','0');bgm.play()}else{store.set('advent-mute','1');bgm.pause()}};
+$('go').onclick=()=>{$('app').hidden=false;render();$('intro').classList.add('gone');setTimeout(()=>$('intro').hidden=true,600);
+  if(D.music&&store.get('advent-mute')!='1')bgm.play().catch(()=>{});sync()};
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidth;foils()}});
+
+/* снег */
+const sc=$('snow'),sx=sc.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,F=[];
+const mk=a=>({x:Math.random()*W,y:a?Math.random()*H:-10,r:Math.random()*2.6+.8,v:Math.random()*.9+.4,a:Math.random()*6.28,s:Math.random()*.02+.005,o:Math.random()*.5+.4});
+function fit(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;sc.width=W*r;sc.height=H*r;sx.setTransform(r,0,0,r,0,0);
+  const n=Math.min(160,Math.round(W/9/(calm?3:1)));while(F.length<n)F.push(mk(1));F.length=n}
+function snow(){sx.clearRect(0,0,W,H);for(const f of F){f.y+=f.v*(.6+f.r*.25)*(calm?.4:1);f.a+=f.s;f.x+=Math.sin(f.a)*.6;
+  if(f.y>H+10){Object.assign(f,mk(0));f.x=Math.random()*W}if(f.x>W+10)f.x=-10;if(f.x<-10)f.x=W+10;
+  sx.fillStyle=`rgba(255,255,255,${f.o})`;sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.283);sx.fill()}requestAnimationFrame(snow)}
+fit();addEventListener('resize',fit);snow();
+</script></body></html>
