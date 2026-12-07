@@ -53,8 +53,8 @@ window.CALENDAR_DATA = {
     {
       "day": 8,
       "title": "Подарок №8",
-      "text": "Здесь будет описание подарка.",
-      "image": ""
+      "text": "https://maksimkazakou.github.io/timer/",
+      "image": "assets/day-08.jpg?v=1796679127193"
     },
     {
       "day": 9,
