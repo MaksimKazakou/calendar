@@ -77,8 +77,8 @@ window.CALENDAR_DATA = {
     {
       "day": 12,
       "title": "Подарок №12",
-      "text": "Здесь будет описание подарка.",
-      "image": ""
+      "text": "Итоги нашего чатика за год: https://maksimkazakou.github.io/itogi2026/",
+      "image": "assets/day-12.jpg?v=1797018797533"
     },
     {
       "day": 13,
