@@ -83,8 +83,8 @@ window.CALENDAR_DATA = {
     {
       "day": 13,
       "title": "Подарок №13",
-      "text": "Здесь будет описание подарка.",
-      "image": ""
+      "text": "Милый аквариум с рыбками, хочу что бы у нас потом был такой настоящий<3 https://maksimkazakou.github.io/aquarium/",
+      "image": "assets/day-13.jpg?v=1797097920852"
     },
     {
       "day": 14,
